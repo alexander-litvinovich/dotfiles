@@ -4,7 +4,9 @@ set -euo pipefail
 # WWW.WCH.CN / WCH UART TO KB-MS_V1.8, VID 0x1a86, PID 0xe229.
 # macOS stores decimal ProductID-VendorID-CountryCode identifiers.
 plist=/Library/Preferences/com.apple.keyboardtype.plist
-key=57897-6790-0
+# Apple Magic Keyboard with Numeric Keypad over Bluetooth, VID 0x004c, PID 0x026c.
+# loginwindow reports it as "Unknown KeyboardAdded" on every reconnect.
+keys=(57897-6790-0 620-76-0)
 
 case "${1:-ansi}" in
   ansi) type=40 ;;
@@ -17,18 +19,23 @@ if [[ $# -gt 1 || "$(/usr/bin/uname -s)" != Darwin ]]; then
   exit 2
 fi
 
-current=$(/usr/libexec/PlistBuddy -c "Print :keyboardtype:$key" "$plist" 2>/dev/null || true)
-if [[ "$current" != "$type" ]]; then
-  if [[ -f "$plist" ]]; then
+changed=0
+for key in "${keys[@]}"; do
+  current=$(/usr/libexec/PlistBuddy -c "Print :keyboardtype:$key" "$plist" 2>/dev/null || true)
+  [[ "$current" == "$type" ]] && continue
+  if [[ $changed -eq 0 && -f "$plist" ]]; then
     backup=$(/usr/bin/sudo /usr/bin/mktemp "${plist}.backup.XXXXXX")
     /usr/bin/sudo /bin/cp -p "$plist" "$backup"
     echo "Backup: $backup"
   fi
+  changed=1
   /usr/bin/sudo /usr/bin/defaults write "$plist" keyboardtype -dict-add "$key" -int "$type"
-fi
+done
 
-[[ "$(/usr/libexec/PlistBuddy -c "Print :keyboardtype:$key" "$plist")" == "$type" ]]
-echo "KVM keyboard $key registered as ${1:-ansi} ($type)."
+for key in "${keys[@]}"; do
+  [[ "$(/usr/libexec/PlistBuddy -c "Print :keyboardtype:$key" "$plist")" == "$type" ]]
+  echo "Keyboard $key registered as ${1:-ansi} ($type)."
+done
 # Close the existing dialog, which may predate the saved registration.
 /usr/bin/pkill -u "${SUDO_UID:-$UID}" -x KeyboardSetupAssistant || [[ $? -eq 1 ]]
 echo 'Switch the KVM away and back. If the dialog returns, restart this Mac.'

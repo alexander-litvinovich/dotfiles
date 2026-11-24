@@ -151,6 +151,9 @@ the physical keyboard type, not the input language.
 
 The script registers USB vendor `0x1a86`, product `0xe229`, country code `0`
 as `57897-6790-0` in `/Library/Preferences/com.apple.keyboardtype.plist`.
+It also registers the Bluetooth Apple Magic Keyboard with Numeric Keypad
+(`620-76-0`), which macOS otherwise reports as unknown on every reconnect.
+Both keyboards get the same layout.
 It preserves other registrations and backs up the plist before a change.
 Run it as your normal user; it requests sudo only when a change is needed.
 The device does not need to be connected during registration.

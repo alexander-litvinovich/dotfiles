@@ -37,7 +37,8 @@ class KvmKeyboardTest(unittest.TestCase):
             result = run()
             self.assertEqual(result.returncode, 0, result.stderr)
             expected = {**original, "keyboardtype": {"other-keyboard": 41,
-                                                     "57897-6790-0": 40}}
+                                                     "57897-6790-0": 40,
+                                                     "620-76-0": 40}}
             self.assertEqual(plistlib.loads(plist.read_bytes()), expected)
             backups = list(root.glob("*.backup.*"))
             self.assertEqual(len(backups), 1)
@@ -49,15 +50,16 @@ class KvmKeyboardTest(unittest.TestCase):
             for layout, value in [("iso", 41), ("jis", 42)]:
                 result = run(layout)
                 self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertEqual(plistlib.loads(plist.read_bytes())["keyboardtype"][
-                    "57897-6790-0"], value)
+                registered = plistlib.loads(plist.read_bytes())["keyboardtype"]
+                self.assertEqual(registered["57897-6790-0"], value)
+                self.assertEqual(registered["620-76-0"], value)
             self.assertEqual(len(list(root.glob("*.backup.*"))), 3)
 
             plist.unlink()
             result = run()
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(plistlib.loads(plist.read_bytes()),
-                             {"keyboardtype": {"57897-6790-0": 40}})
+                             {"keyboardtype": {"57897-6790-0": 40, "620-76-0": 40}})
 
 
 if __name__ == "__main__":
