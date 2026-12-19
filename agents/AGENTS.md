@@ -34,3 +34,10 @@
 14. No idioms, no jargon.
 15. No more than three nouns in a row.
 16. Exact numbers, not estimates: "in 2 hours", not "soon".
+
+## Verification evidence
+
+- For each coding task, report what you verified. For visible behavior changes, use the `evidence` skill by default.
+- Show a screenshot for appearance, a short video for interaction, or a terminal recording for CLI and TUI behavior.
+- Attach evidence to the intended PR when authorized. Never commit generated recordings.
+- For internal changes, report relevant tests instead. Name any behavior you could not verify.
