@@ -1,29 +1,30 @@
 ---
 name: ship-it
-description: Explicitly ship current changes through a branch, commit, push, PR, and an optional ponytail-review subagent. Use asis, as is, or a to skip the subagent review. Use prep or p to leave the PR open; otherwise merge when ready.
+description: Prepare current changes for manual merge through a branch, commit, push, PR, and optional ponytail review. Merge only with explicit full or f. Use asis, as is, or a to skip the subagent review.
 ---
 
 # Ship it
 
-Run only on an explicit invocation of `ship it`, `$ship-it`, or `/ship-it`.
+Run only on explicit invocation of `shipit`, `ship it`, `$ship-it`, or `/ship-it`.
 An explanation or mention of this workflow is not an invocation.
 
 | Invocation | Completion |
 | --- | --- |
-| `ship it` | Reviewed, fixed, verified and merged PR. |
-| `ship it prep` or `ship it p` | Reviewed, fixed and verified PR, left open with its link. |
-| `ship it asis`, `ship it as is`, or `ship it a` | Verified and merged PR, without a review subagent. |
-| `ship it prep asis` or `ship it p a` | Verified PR, left open without a review subagent. |
+| `shipit` | Prepare and review the PR, then leave it open for manual merge. |
+| `shipit full` or `shipit f` | Do the same preparation, then merge if all repository requirements pass. |
+| `shipit asis` | Prepare the PR without a review subagent and leave it open. |
+| `shipit full asis` | Prepare and merge if all repository requirements pass, without a review subagent. |
 
-Accept these options with `$ship-it` or `/ship-it` too, including quoted
-arguments and either option order. Treat `asis`, `as is`, and standalone `a`
-as equivalent review-bypass options. They skip the Review and fix section;
-branch preparation, validation, commits, pushes, and PR creation still apply.
-Independently, `prep` or `p` leaves the PR open; without either, merge when ready.
+Accept these options with every invocation spelling, including quoted
+arguments and either option order. Only an explicit standalone `full` or `f` option
+authorizes merge. Treat `asis`, `as is`, and standalone `a` as equivalent:
+they skip the Review and fix section, not validation or host-required reviews.
+Legacy `prep` and `p` still mean prepare only. If either is supplied with
+`full` or `f`, leave the PR open and report the conflict.
 
-The invocation authorizes the commits, pushes, PR creation, review
-fixes and, unless preparing only, merge. Proceed without another confirmation
-when the shipping scope is clear.
+When the scope is clear, the invocation authorizes commits, pushes, PR creation
+and review fixes. It does not authorize a release or a separate deployment, or
+override repository protections, approvals, or the host's permissions.
 
 ## Prepare the branch
 
@@ -89,16 +90,16 @@ validation differs from what it currently describes.
 
 ## Finish
 
-For `prep` or `p`, leave the PR open and return its link, validation results,
-and any outstanding CI or review requirements. Do not merge it or schedule an
-automatic merge.
+By default, leave the PR open. Check its current mergeability and report the PR
+link, validation results, and any pending CI, review, or other merge requirement.
+Call it ready for manual merge only once the host confirms all requirements are
+met. Do not merge, queue the PR for merge, or enable auto-merge in this mode.
 
-Without `prep` or `p`, merge the PR using the repository's accepted merge method
-once all intended changes are pushed and the relevant checks and required reviews pass.
+With explicit `full` or `f`, merge the prepared PR using the repository's accepted
+method once all intended changes are pushed and required checks and reviews pass.
 When waiting for CI or reviews, use the host's PR monitoring mechanism if
-available and continue when notified. If blocked without a supported way to
-continue, return the PR link and the specific blocker. Do not report completion
-until the hosting service confirms the merge.
+available. If blocked without a supported way to continue, return the PR link
+and the specific blocker. Report it as merged only after the host confirms it.
 
 Keep the final reply brief: PR link, merged or prepared status, relevant checks,
 and any unresolved review findings.
