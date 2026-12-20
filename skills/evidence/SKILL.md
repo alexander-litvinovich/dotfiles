@@ -41,7 +41,7 @@ Use read-only version and help checks. Avoid package fetches, cache refreshes, l
   Never add Playwright to project dependencies. Skip duplicate providers when one covers the capability.
 - Check the browser executable and version or revision against the selected tool's supported channels or required revision.
   Report unknown compatibility or unchecked launch separately. A cache directory alone proves neither.
-- Check `asciinema` for terminal casts, `agg` for optional GIF rendering and `ffmpeg` for optional MP4 encoding.
+- Check `asciinema` for terminal casts, `agg` for the default GIF preview and `ffmpeg` for optional MP4 encoding.
 - Check `gh --version` and `gh pr comment --help` for the native `--attach` flag. Report flag support separately from posting access.
 
 ### Report one installation plan
@@ -99,7 +99,7 @@ Use the repository's documented launch and test commands. Run the changed build 
 - **Visual change**: Capture the relevant state as PNG.
 - **Web interaction**: Use the existing browser automation to capture the real action and outcome. Use headless recording when it covers the scenario; do not install Playwright or a browser simply because this skill was selected.
 - **Desktop interaction**: Capture the running app with an available recorder. If an OS dialog is part of the change, capture that area too. Say what was simulated or skipped.
-- **CLI or TUI**: Use `asciinema rec demo.cast` in a PTY, run the real scenario, then exit. Use `asciinema play demo.cast` to verify it. If available, use `agg demo.cast demo.gif` to render it; use an existing encoder such as FFmpeg for MP4 if needed. If a cast cannot be recorded, report the actual command, outcome, and why only text evidence is available.
+- **CLI or TUI**: Use `asciinema rec demo.cast` in a PTY, run the real scenario, then exit. Verify the cast with `asciinema play demo.cast`. Keep the raw cast locally and render `demo.gif` beside it with `agg --theme github-dark --idle-time-limit 2 demo.cast demo.gif`. Use a plain, readable terminal with ANSI colors; no CRT effects, overlays, or mock window frames. Open and inspect the rendered GIF, then share that playable artifact, not the cast alone. An existing encoder may produce MP4 instead when a GIF is impractically large. If no approved renderer is available or rendering fails, report the blocker and exact rendering command, and include a PNG of the verified result when possible. Do not silently install tooling or present the raw cast as the only finished evidence. If a cast cannot be recorded, report the actual command, outcome, and limitation.
 
 Keep recordings short: initial state, action, result. Inspect the artifact before sharing it. Exclude credentials, personal or customer data, unrelated windows, and unrelated terminal history. Do not claim that a staged, mocked, or unrecorded step was verified.
 
@@ -113,6 +113,6 @@ For an authorized GitHub PR comment, prefer native attachments. Check `gh pr com
 gh pr comment "$pr_url" --body-file "$body_file" --attach "$artifact"
 ```
 
-Include the scenario, expected and actual outcome, and any limits. Use PNG for stills and MP4 or GIF for playback. Keep the raw cast only when needed. If CLI attachment is unavailable, use GitHub's authenticated attachment UI when permitted. Otherwise use a repository-approved artifact link the PR audience can open. Do not upload work recordings to a public or unrelated service.
+Include the scenario, expected and actual outcome, and any limits. Use PNG for stills and MP4 or GIF for playback. Keep the raw cast local; deliver the playable preview. If CLI attachment is unavailable, use GitHub's authenticated attachment UI when permitted. Otherwise use a repository-approved artifact link the PR audience can open. Do not upload work recordings to a public or unrelated service.
 
 Verify the published comment references the right artifact and return its link. Avoid duplicate comments on retries; check the PR before retrying an uncertain upload. If no PR or posting approval is available, deliver through the authorized channel or say exactly what remains to attach. Never say evidence is in the PR if it is only on disk.
