@@ -109,7 +109,7 @@ Before ending a capture turn, list the current demo artifacts with their file pa
 
 Use the intended PR for the tested branch and repository. Verify the PR, audience, and permissions before attaching anything. Follow repository conventions. Do not create a PR just to attach evidence unless requested. Do not commit generated media.
 
-For an authorized PR, use the latest relevant set from this task, including both screenshots and playable video when available. Check that the artifacts still represent the final behavior; recapture only what is stale or missing. A thread preview, local path, or WebM by itself is not a PR attachment. Convert a WebM to MP4 with an existing encoder when needed, and inspect the output before uploading.
+For an authorized PR, use the latest relevant set from this task, including both screenshots and playable video when available. Check that the artifacts still represent the final behavior; recapture only what is stale or missing. A thread preview or local path is not a PR attachment. Inspect the recording, then attach a playable WebM or MP4 as captured. Do not transcode solely to upload to GitHub.
 
 For an authorized GitHub PR comment, prefer native attachments. Check `gh pr comment --help` for `--attach`. For example:
 
@@ -117,6 +117,6 @@ For an authorized GitHub PR comment, prefer native attachments. Check `gh pr com
 gh pr comment "$pr_url" --body-file "$body_file" --attach "$screenshot" --attach "$video"
 ```
 
-Pass one `--attach` per selected artifact. Include the scenario, expected and actual outcome, and any limits. Use PNG for stills and MP4 or GIF for playback. Keep the raw cast local; deliver the playable preview. If CLI attachment is unavailable, use GitHub's authenticated attachment UI when permitted. Otherwise use a repository-approved artifact link the PR audience can open. Do not upload work recordings to a public or unrelated service.
+Pass one `--attach` per selected artifact. Include the scenario, expected and actual outcome, and any limits. Use PNG for stills and WebM, MP4, or GIF for playback. Keep the raw cast local; deliver the playable preview. If CLI attachment is unavailable, use GitHub's authenticated attachment UI when permitted. Otherwise use a repository-approved artifact link the PR audience can open. Do not upload work recordings to a public or unrelated service.
 
 Read back the published comment and verify that it references all selected artifacts with reviewer-accessible URLs. Return the comment link. Avoid duplicate comments on retries; check the PR before retrying an uncertain upload. If no PR or posting approval is available, deliver through the authorized channel or say exactly what remains to attach. Never say evidence is in the PR if it is only on disk.
