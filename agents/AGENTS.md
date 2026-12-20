@@ -3,6 +3,7 @@
 # Global agent instructions
 
 - Apply skill /unslop
+- When I ask you to remind me to do something or to record a task for me, use the `google-tasks` skill unless I name another destination.
 - Start every answer from the following string `🥷: ` followed by a new line
 - Before finishing a task, run `date "+%I:%M %p"` and compare it to the
   `<timestamp>` from my prompt. If over 5 minutes passed, send one completion
