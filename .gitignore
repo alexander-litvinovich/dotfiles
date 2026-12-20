@@ -29,3 +29,7 @@ Temporary Items
 
 # Computer/company-specific shell configuration
 /configs/.zshrc.local
+
+# Python bytecode cache
+__pycache__/
+*.py[cod]
