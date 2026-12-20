@@ -40,5 +40,5 @@
 
 - For each coding task, report what you verified. For visible behavior changes, use the `evidence` skill by default.
 - Show a screenshot for appearance, a short video for interaction, or a terminal recording for CLI and TUI behavior.
-- Attach evidence to the intended PR when authorized. Never commit generated recordings.
+- For an authorized PR, attach the latest relevant screenshots and playable demo from this task by default. A chat preview or local link does not count. Never commit generated recordings.
 - For internal changes, report relevant tests instead. Name any behavior you could not verify.

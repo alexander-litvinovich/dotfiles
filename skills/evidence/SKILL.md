@@ -94,7 +94,7 @@ Report readiness for this target and one next action per remaining blocker. Keep
 
 ## Capture
 
-Use the repository's documented launch and test commands. Run the changed build with synthetic or approved test data in an isolated session when possible. Choose one artifact:
+Use the repository's documented launch and test commands. Run the changed build with synthetic or approved test data in an isolated session when possible. Choose the smallest set of artifacts that covers the change:
 
 - **Visual change**: Capture the relevant state as PNG.
 - **Web interaction**: Use the existing browser automation to capture the real action and outcome. Use headless recording when it covers the scenario; do not install Playwright or a browser simply because this skill was selected.
@@ -103,16 +103,20 @@ Use the repository's documented launch and test commands. Run the changed build 
 
 Keep recordings short: initial state, action, result. Inspect the artifact before sharing it. Exclude credentials, personal or customer data, unrelated windows, and unrelated terminal history. Do not claim that a staged, mocked, or unrecorded step was verified.
 
+Before ending a capture turn, list the current demo artifacts with their file paths, scenario, and tested branch or revision when known. Keep them outside the Git diff in a task-specific location that a later PR turn on the same machine can read. If both a screenshot and a video were captured for the same demo, keep both available. Mark superseded captures so a later turn does not pick an earlier demo by mistake.
+
 ## Deliver
 
 Use the intended PR for the tested branch and repository. Verify the PR, audience, and permissions before attaching anything. Follow repository conventions. Do not create a PR just to attach evidence unless requested. Do not commit generated media.
 
+For an authorized PR, use the latest relevant set from this task, including both screenshots and playable video when available. Check that the artifacts still represent the final behavior; recapture only what is stale or missing. A thread preview, local path, or WebM by itself is not a PR attachment. Convert a WebM to MP4 with an existing encoder when needed, and inspect the output before uploading.
+
 For an authorized GitHub PR comment, prefer native attachments. Check `gh pr comment --help` for `--attach`. For example:
 
 ```sh
-gh pr comment "$pr_url" --body-file "$body_file" --attach "$artifact"
+gh pr comment "$pr_url" --body-file "$body_file" --attach "$screenshot" --attach "$video"
 ```
 
-Include the scenario, expected and actual outcome, and any limits. Use PNG for stills and MP4 or GIF for playback. Keep the raw cast local; deliver the playable preview. If CLI attachment is unavailable, use GitHub's authenticated attachment UI when permitted. Otherwise use a repository-approved artifact link the PR audience can open. Do not upload work recordings to a public or unrelated service.
+Pass one `--attach` per selected artifact. Include the scenario, expected and actual outcome, and any limits. Use PNG for stills and MP4 or GIF for playback. Keep the raw cast local; deliver the playable preview. If CLI attachment is unavailable, use GitHub's authenticated attachment UI when permitted. Otherwise use a repository-approved artifact link the PR audience can open. Do not upload work recordings to a public or unrelated service.
 
-Verify the published comment references the right artifact and return its link. Avoid duplicate comments on retries; check the PR before retrying an uncertain upload. If no PR or posting approval is available, deliver through the authorized channel or say exactly what remains to attach. Never say evidence is in the PR if it is only on disk.
+Read back the published comment and verify that it references all selected artifacts with reviewer-accessible URLs. Return the comment link. Avoid duplicate comments on retries; check the PR before retrying an uncertain upload. If no PR or posting approval is available, deliver through the authorized channel or say exactly what remains to attach. Never say evidence is in the PR if it is only on disk.

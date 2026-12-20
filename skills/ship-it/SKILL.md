@@ -23,7 +23,8 @@ Legacy `prep` and `p` still mean prepare only. If either is supplied with
 `full` or `f`, leave the PR open and report the conflict.
 
 When the scope is clear, the invocation authorizes commits, pushes, PR creation
-and review fixes. It does not authorize a release or a separate deployment, or
+review fixes, and attaching task evidence to that PR for its existing audience.
+It does not authorize a release or a separate deployment, or
 override repository protections, approvals, or the host's permissions.
 
 ## Prepare the branch
@@ -90,6 +91,8 @@ validation differs from what it currently describes.
 
 ## Finish
 
+For observable changes, follow the `evidence` skill's delivery steps after any review fixes and before reporting readiness or merging. Find the latest relevant demo from this task, including captures made before this invocation. Attach its screenshots and playable video to the PR when available, even if they already appeared in chat. If there is no usable demo, capture what can be verified; if publishing is blocked, report exactly what is missing or still local. For internal changes without observable behavior, report tests instead.
+
 By default, leave the PR open. Check its current mergeability and report the PR
 link, validation results, and any pending CI, review, or other merge requirement.
 Call it ready for manual merge only once the host confirms all requirements are
@@ -102,4 +105,4 @@ available. If blocked without a supported way to continue, return the PR link
 and the specific blocker. Report it as merged only after the host confirms it.
 
 Keep the final reply brief: PR link, merged or prepared status, relevant checks,
-and any unresolved review findings.
+the evidence comment link or specific evidence blocker, and any unresolved review findings.
