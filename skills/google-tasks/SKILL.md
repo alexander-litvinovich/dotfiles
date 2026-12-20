@@ -15,6 +15,16 @@ Use this skill when the user asks you to record something **they** will do later
 - If saved only locally, say so plainly and say that no Google reminder was scheduled. If blocked by authorization, setup, an unclear date, or a possible duplicate, ask only for the next action needed.
 - Examples: «Записала: проверить PR.» / «Записала: проверить PR. Срок: пятница. Ещё две задачи из очереди отправлены.» / «Сохранила в очереди на этом компьютере. Напоминание в Google пока не запланировано.»
 
+## Choose direct or delegated execution
+
+- **Standalone capture:** If the user only wants to record a clear task, execute directly. Do not spawn a worker. Example: «Напомни купить молоко».
+- **Capture alongside other work:** If there is independent work to continue, delegate the capture once to a native lightweight worker. Prefer Terra where available, or the client's supported lightweight equivalent. If native delegation or the necessary MCP and outbox access is unavailable, use direct execution. Never use a second write path while a worker's outcome may be unknown.
+- The parent resolves the user's intent, list, target date, and any supplied time. Ask only for a material ambiguity. Do not ask for a date when the user requested none.
+- Give the worker this skill's execution instructions, the actual skill/outbox location, and only the resolved task fields. Start without the conversation history when supported. Do not pass credentials or unrelated context. The worker must not spawn another worker.
+- The worker owns the entire check, queue, and write path below. The parent does not do a duplicate preflight, stage a second copy, or call `create_task` in parallel.
+- Keep working on the independent task after dispatch. Join only when needed for a dependency or before the final reply if there is no durable completion channel. Never claim success on dispatch. If the result is still unknown, say it is unconfirmed; report it as queued only after the local file is verified.
+- Ask the worker to return only a structured result: `saved`, `queued`, `needs_decision`, or `failed`. Include the title, any verified dates, a synced count if applicable, and a single actionable reason or question if blocked. Keep routine progress out of the parent conversation. Fold a successful capture into the main task's eventual reply.
+
 ## Check the connection on every use
 
 1. Check that the configured Google Tasks MCP exposes `list_task_lists` and `create_task`.
@@ -49,7 +59,7 @@ Resolve relative dates when the original request is made. Do not recalculate the
 - If setup, login, or connectivity prevents saving, write the entry locally and keep it through setup. Use private permissions and an atomic write: write a temporary file in the same directory, then rename it. Tell the user it is queued **on this machine**, not saved in Google Tasks, and no reminder has been scheduled. If the file cannot be saved safely, say so.
 - To avoid overlapping sessions replaying the same entry, take an exclusive local lock using an atomic directory creation before draining the outbox. If another session holds the lock, skip the drain. Release the lock when done; do not break a lock automatically if its owner cannot be verified.
 - Before a create that might reach Google, persist `uncertain` for the staged entry. Delete only that file after Google confirms success. If Google clearly rejects the request without creating anything, restore `pending`. For a timeout, lost response, or interruption, keep `uncertain`.
-- For `uncertain` entries, check the intended list for a matching task, including its description and date fields. Delete the file only if you can establish that this attempt succeeded. If the outcome remains unclear, keep the file and ask before retrying. Do not silently duplicate a task or overwrite an existing one.
+- For `uncertain` entries, check the intended list for a matching task, including its description and date fields. Delete the file only if you can establish that this attempt succeeded. If the outcome remains unclear after the check, keep the file and surface the decision in the reply: «Не удалось подтвердить, что задача “…” записалась. Повторить отправку? Возможно, она уже есть в списке». A worker returns this as `needs_decision`; the parent asks it once. Do not retry without permission or overwrite an existing task.
 - If necessary, stop on a connection or authentication failure. If a target list or account has changed, don't send to a substitute. Retain the entry and ask where it belongs. Report synced or blocked entries only as described above.
 
 The outbox and lock are local to the checkout; they do not sync between machines. Use only a private checkout. Git ignores the contents, but that is not encryption. Never put tokens or credentials in the outbox. If an entry cannot be removed after a confirmed write, leave it `uncertain` and report the problem.
