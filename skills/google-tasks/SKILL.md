@@ -7,6 +7,14 @@ description: Save personal to-dos in Google Tasks when the user says "remind me 
 
 Use this skill when the user asks you to record something **they** will do later. An explicit request for another list, destination, or reminder channel takes precedence. Do not create a task for a request to do the work yourself or to remember a fact or preference.
 
+## Keep the reply brief
+
+- Do not announce routine MCP checks, outbox scans, retries, or successful setup checks. Keep logs and raw tool output out of the reply unless requested.
+- Give one short result after the work. On success, name the new task and include a deadline or reminder time only if set. Include a task link when asked.
+- If older tasks synced, add a short count to the same reply. Do not list old task titles unless asked. If none synced, say nothing about the queue unless something remains blocked.
+- If saved only locally, say so plainly and say that no Google reminder was scheduled. If blocked by authorization, setup, an unclear date, or a possible duplicate, ask only for the next action needed.
+- Examples: «Записала: проверить PR.» / «Записала: проверить PR. Срок: пятница. Ещё две задачи из очереди отправлены.» / «Сохранила в очереди на этом компьютере. Напоминание в Google пока не запланировано.»
+
 ## Check the connection on every use
 
 1. Check that the configured Google Tasks MCP exposes `list_task_lists` and `create_task`.
@@ -42,7 +50,7 @@ Resolve relative dates when the original request is made. Do not recalculate the
 - To avoid overlapping sessions replaying the same entry, take an exclusive local lock using an atomic directory creation before draining the outbox. If another session holds the lock, skip the drain. Release the lock when done; do not break a lock automatically if its owner cannot be verified.
 - Before a create that might reach Google, persist `uncertain` for the staged entry. Delete only that file after Google confirms success. If Google clearly rejects the request without creating anything, restore `pending`. For a timeout, lost response, or interruption, keep `uncertain`.
 - For `uncertain` entries, check the intended list for a matching task, including its description and date fields. Delete the file only if you can establish that this attempt succeeded. If the outcome remains unclear, keep the file and ask before retrying. Do not silently duplicate a task or overwrite an existing one.
-- If necessary, stop on a connection or authentication failure. If a target list or account has changed, don't send to a substitute. Retain the entry and ask where it belongs. Report the number synced and any entries still local.
+- If necessary, stop on a connection or authentication failure. If a target list or account has changed, don't send to a substitute. Retain the entry and ask where it belongs. Report synced or blocked entries only as described above.
 
 The outbox and lock are local to the checkout; they do not sync between machines. Use only a private checkout. Git ignores the contents, but that is not encryption. Never put tokens or credentials in the outbox. If an entry cannot be removed after a confirmed write, leave it `uncertain` and report the problem.
 
@@ -56,6 +64,6 @@ The outbox and lock are local to the checkout; they do not sync between machines
    - “В пятницу” or “напомни завтра в 10”: set `scheduledDate` and include `scheduledTime` only if a time was given. Do not add a deadline unless requested.
    - “Срочно” with no clear date: ask what date to use. Do not turn urgency into an invented deadline.
    - Resolve relative dates using the current date in the user's time zone, not the server's clock zone. Pass the user's IANA `timeZone` when setting dates or times. Ask if a material date or time zone is unclear.
-4. Stage the task in the local outbox before sending, under the same lock used for replay. If the lock is held, queue this new task with a unique filename and leave it for a later invocation. On success, confirm what Google saved: the title, any deadline or reminder, and the task link if returned.
+4. Stage the task in the local outbox before sending, under the same lock used for replay. If the lock is held, queue this new task with a unique filename and leave it for a later invocation. On success, confirm what Google saved: the title, any deadline or reminder, and the task link if requested and returned.
 
 [Google Tasks MCP: create_task](https://developers.google.com/workspace/tasks/reference/mcp/tools_list/create_task)
