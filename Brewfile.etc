@@ -17,3 +17,4 @@ cask 'bitwarden'
 cask 'antigravity-cli'
 
 cask 'android-studio'
+cask 'hammerspoon'
