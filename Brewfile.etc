@@ -3,6 +3,7 @@
 
 # Design and 3D
 cask 'autodesk-fusion'
+cask 'solidcraft'
 
 # Networking and file sharing
 brew 'tailscale'

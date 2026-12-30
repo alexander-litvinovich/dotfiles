@@ -49,7 +49,7 @@ cask 'openlogi'
 cask 'boop'
 cask 'chromium'
 cask 'google-chrome'
-cask 'zen'
+cask 'ardia'
 cask 'handy'
 
 # Miscellaneous apps
